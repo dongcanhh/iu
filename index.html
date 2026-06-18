@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nocturne Love - Countdown</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+body {
+    font-family: 'Inter', 'Arial', sans-serif;
+    background: radial-gradient(circle at center, #1c1517 0%, #0d0d11 100%);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 1;
+    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+body.fade-out {
+    opacity: 0;
+}
+
+.font-premium-serif {
+    font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+}
+
+/* ====== HIỆU ỨNG SAO RƠI GỐC ====== */
+.star {
+    position: fixed;
+    background: linear-gradient(to bottom, rgba(255,255,255,1), rgba(233,192,197,0));
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    from { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    30% { opacity: 0.7; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+/* ====== HIỆU ỨNG SAO BĂNG (SHOOTING STARS) ====== */
+.shooting-star {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(233,192,197,0) 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(233,192,197,1), 0 0 20px rgba(255,255,255,0.5);
+    transform: rotate(-45deg);
+    animation: shoot 4s linear infinite;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes shoot {
+    0% { transform: translate(100vw, -10vh) rotate(-45deg) scale(0); opacity: 0; }
+    5% { opacity: 1; transform: translate(80vw, 10vh) rotate(-45deg) scale(1); }
+    15% { transform: translate(30vw, 60vh) rotate(-45deg) scale(0.2); opacity: 0; }
+    100% { transform: translate(0vw, 90vh) rotate(-45deg) scale(0); opacity: 0; }
+}
+
+/* ====== TINH VÂN BỀ SÂU (NEBULA GLOW) ====== */
+.nebula {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(233,192,197,0.06) 0%, rgba(0,0,0,0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(40px);
+    animation: floatNebula 12s ease-in-out infinite alternate;
+}
+
+@keyframes floatNebula {
+    0% { transform: translate(-10%, -10%) scale(1); }
+    100% { transform: translate(10%, 10%) scale(1.15); }
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+}
+
+.count-box {
+    position: relative;
+    text-align: center;
+    padding: 18px 4px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 95px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+}
+
+.count-box:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(233, 192, 197, 0.3);
+    box-shadow: 0 20px 40px rgba(233, 192, 197, 0.1);
+}
+
+.count-number {
+    font-weight: 800;
+    font-size: 3rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, #fce4e6 40%, #e9c0c5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.count-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(233, 192, 197, 0.6);
+    margin-top: 6px;
+}
+
+.btn-premium {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.btn-premium:hover {
+    background: #fce4e6;
+    color: #131317;
+    border-color: #fce4e6;
+    box-shadow: 0 15px 35px rgba(233, 192, 197, 0.3);
+}
+
+@media (max-width: 480px) {
+    .countdown-grid { gap: 8px; }
+    .count-box { padding: 14px 2px 10px; min-height: 75px; border-radius: 16px !important; }
+    .count-number { font-size: 2.1rem; }
+    .count-label { font-size: 8px; letter-spacing: 1.5px; margin-top: 4px; }
+}
+
+@media (max-width: 360px) {
+    .countdown-grid { gap: 6px; }
+    .count-box { padding: 12px 2px 8px; min-height: 65px; border-radius: 12px !important; }
+    .count-number { font-size: 1.7rem; }
+    .count-label { font-size: 7px; letter-spacing: 1px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- THÊM: Thẻ Audio phát nhạc nền dùng chung (nhacnen1.mp3) cho các trang trước -->
+<audio id="main-bg-music" src="nhacnen1.mp3" loop preload="auto"></audio>
+
+<div class="nebula"></div>
+<div id="star-container" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></div>
+
+<main class="relative z-10 text-center w-full max-w-md mx-auto space-y-8" style="padding: 10px 0;">
+
+    <div class="space-y-2">
+        <p class="text-[#e9c0c5]/80 tracking-[0.35em] text-[10px] sm:text-[11px] font-semibold uppercase" style="font-family: 'Inter', Arial, sans-serif;">
+            ✨ MỘT NGÀY ĐẶC BIỆT ĐANG ĐẾN ✨
+        </p>
+        <h1 class="font-premium-serif italic font-normal text-[46px] text-[#e9c0c5] leading-none tracking-wide" style="text-shadow: 0 0 20px rgba(233,192,197,0.25);">
+            Coming soon...
+        </h1>
+    </div>
+
+    <!-- Đồng hồ vẫn giữ nguyên ngày đích 2026 để hiển thị đếm ngược chuẩn -->
+    <div class="countdown-grid">
+        <div class="count-box glass rounded-2xl">
+            <div id="days" class="count-number">00</div>
+            <span class="count-label">Ngày</span>
+        </div>
+        <div class="count-box glass rounded-2xl">
+            <div id="hours" class="count-number">00</div>
+            <span class="count-label">Giờ</span>
+        </div>
+        <div class="count-box glass rounded-2xl">
+            <div id="minutes" class="count-number">00</div>
+            <span class="count-label">Phút</span>
+        </div>
+        <div class="count-box glass rounded-2xl">
+            <div id="seconds" class="count-number">00</div>
+            <span class="count-label">Giây</span>
+        </div>
+    </div>
+
+    <div class="pt-2 relative flex flex-col items-center">
+        <!-- Đã gỡ bỏ Toast cảnh báo chặn -->
+        <button onclick="navigateToWelcome()" 
+            class="btn-premium px-12 py-4 rounded-full font-bold active:scale-95 transition-all duration-500 uppercase tracking-widest text-xs" 
+            style="font-family: 'Inter', Arial, sans-serif;">
+            ➜
+        </button>
+    </div>
+
+</main>
+
+<script>
+// Tạo bầu trời sao
+const container = document.getElementById('star-container');
+for(let i=0; i<45; i++){
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = (Math.random() * 2 + 1) + 'px';
+    star.style.width = size;
+    star.style.height = size;
+    star.style.left = Math.random() * 100 + 'vw';
+    star.style.animationDuration = (Math.random() * 5 + 4) + 's';
+    star.style.animationDelay = (Math.random() * 6) + 's';
+    container.appendChild(star);
+}
+
+// Tạo vệt sao băng ngẫu nhiên
+setInterval(() => {
+    const shootingStar = document.createElement('div');
+    shootingStar.className = 'shooting-star';
+    shootingStar.style.top = (Math.random() * 20 - 10) + 'vh';
+    shootingStar.style.animationDuration = (Math.random() * 2 + 2) + 's'; 
+    container.appendChild(shootingStar);
+    setTimeout(() => { shootingStar.remove(); }, 4000);
+}, 6000);
+
+// GIỮ NGUYÊN NGÀY ĐÍCH ĐẾM NGƯỢC CHUẨN: 21/06/2026
+const targetDate = new Date(2026, 5, 21, 0, 0, 0).getTime();
+
+function updateCountdown(){
+    const now = new Date().getTime();
+    const distance = targetDate - now;
+
+    if(distance <= 0){
+        document.getElementById('days').innerText = '00';
+        document.getElementById('hours').innerText = '00';
+        document.getElementById('minutes').innerText = '00';
+        document.getElementById('seconds').innerText = '00';
+        return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    animateNumber('days', days);
+    animateNumber('hours', hours);
+    animateNumber('minutes', minutes);
+    animateNumber('seconds', seconds);
+}
+
+function animateNumber(id, value){
+    const el = document.getElementById(id);
+    const text = String(value).padStart(2, '0');
+    if(el.innerText !== text){
+        el.innerText = text;
+        el.style.transform = 'scale(1.05)';
+        setTimeout(() => { el.style.transform = 'scale(1)'; }, 150);
+    }
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* =========================
+   THÊM: ĐỒNG BỘ VÀ TỰ ĐỘNG PHÁT NHẠC NỀN CHUNG (nhacnen1.mp3)
+========================= */
+const mainMusic = document.getElementById('main-bg-music');
+
+function playMainMusic() {
+    const savedTime = localStorage.getItem('mainMusicTime');
+    if (savedTime) {
+        mainMusic.currentTime = parseFloat(savedTime);
+    }
+    mainMusic.volume = 0.4; // Đặt âm lượng 40% cho nhạc nền chung
+    mainMusic.play().catch(() => {});
+}
+
+// Ghi nhớ mốc thời gian nhạc liên tục mỗi 0.5 giây
+setInterval(() => {
+    if (!mainMusic.paused) {
+        localStorage.setItem('mainMusicTime', mainMusic.currentTime);
+    }
+}, 500);
+
+// Chạy nhạc ngay khi tải trang hoặc nhận diện hành động bất kỳ từ người dùng
+window.addEventListener('DOMContentLoaded', playMainMusic);
+window.addEventListener('load', playMainMusic);
+document.addEventListener('pointerdown', playMainMusic, { once: true });
+document.addEventListener('click', playMainMusic, { once: true });
+document.addEventListener('touchstart', playMainMusic, { once: true });
+
+// BỎ CHẾ ĐỘ CHẶN: Click phát ăn ngay!
+function navigateToWelcome(){
+    document.body.classList.add('fade-out');
+    setTimeout(function(){
+        window.location.href = 'welcome.html';
+    }, 600);
+}
+</script>
+
+</body>
+</html>

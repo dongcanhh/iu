@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nocturne Love - Letter</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* TỐI ƯU TẠI ĐÂY: Đồng bộ mở khóa chức năng cuộn và hiệu ứng phản hồi kéo chạm (overscroll) toàn trang */
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* TỐI ƯU TẠI ĐÂY: Thay đổi min-h-screen/100vh thành 101vh để tạo vùng đệm vuốt nhún trên thiết bị di động */
+body{
+    background:#131317;
+    color:white;
+    font-family:'Inter','Arial',sans-serif;
+    min-height:101vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:15px;
+    padding-top:20px;
+    opacity:1;
+    transition: opacity 0.6s ease;
+}
+
+body.fade-out {
+    opacity: 0;
+}
+
+.font-serif{
+    font-family:'Playfair Display','Times New Roman',serif;
+}
+
+.star{
+    position:fixed;
+    background:white;
+    border-radius:50%;
+    opacity:.25;
+    animation:fall 8s linear infinite;
+    pointer-events:none;
+    z-index:0;
+}
+@keyframes fall{
+    from{ transform:translateY(-10vh); }
+    to{ transform:translateY(110vh); }
+}
+
+.main-container {
+    position:relative;
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:0;
+    width:100%;
+    max-width:700px;
+    margin:0 auto;
+}
+
+/* TỐI ƯU: Sử dụng cấu trúc chặn tràn hoàn toàn bằng flexbox và lùi vùng đệm scroll an toàn */
+.envelope {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    height: 70vh;
+    max-height: 650px;
+    background: linear-gradient(145deg, #f8f3eb, #efe8df);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 80px rgba(233,192,197,0.08), inset 0 1px 0 rgba(255,255,255,0.3);
+    padding: 35px 25px 25px 25px;
+    transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin: 0 auto;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+.envelope:hover { transform: scale(1.01); box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 60px rgba(233,192,197,0.15); }
+.envelope::-webkit-scrollbar { width: 4px; }
+.envelope::-webkit-scrollbar-track { background: rgba(44,24,16,0.02); }
+.envelope::-webkit-scrollbar-thumb { background: rgba(106, 158, 199, 0.2); border-radius: 4px; }
+
+/* HIỆU ỨNG VẾT MỰC LOANG NGHỆ THUẬT TRÊN GIẤY THƯ */
+.ink-blot {
+    position: absolute;
+    background: radial-gradient(circle, rgba(106, 158, 199, 0.05) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* SỬA CHÍNH XÁC: Đóng khung Stamp tuyệt đối cố định, không tham gia luồng văn bản để tránh lỗi đẩy lề */
+.stamp {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 44px; height: 54px;
+    background: linear-gradient(135deg, #e9c0c5, #d4a0a5);
+    border-radius: 3px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: white;
+    transform: rotate(6deg); opacity: 0.85;
+    z-index: 20;
+    pointer-events: none;
+}
+.stamp::before { content: '❤'; }
+
+.ornament-line {
+    text-align: center;
+    color: rgba(44,24,16,0.15);
+    font-size: 14px;
+    letter-spacing: 8px;
+    margin: -5px 0 20px 0;
+}
+
+.letter-content {
+    margin-top: 10px;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+.letter-title {
+    font-family: 'Playfair Display','Times New Roman',serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #2c1810;
+    text-align: center;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+.letter-title::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: #e9c0c5;
+    margin: 10px auto 0;
+}
+
+.letter-body {
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a2a4a;
+    text-align: justify;
+    padding: 5px 5px;
+}
+/* ĐỊNH DẠNG DÒNG KẺ THẬT: Nằm chuẩn dưới chân chữ viết tay */
+.letter-body .line { 
+    margin-bottom: 0; 
+    min-height: 44px; 
+    line-height: 44px; 
+    font-weight: 600; 
+    color: #1a2a4a; 
+    word-break: break-word; 
+    border-bottom: 1px solid rgba(100,150,200,0.15);
+    transition: text-shadow 0.3s ease;
+}
+
+/* HIỆU ỨNG PHÁT SÁNG NHẸ CHO DÒNG ĐANG ĐƯỢC GÕ */
+.line.typing-active {
+    text-shadow: 0 0 4px rgba(106, 158, 199, 0.4);
+}
+
+.cursor {
+    display: inline-block;
+    width: 2px;
+    height: 18px;
+    background: #6a9ec7;
+    animation: blink 0.8s infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* PHẦN CHỮ KÝ ĐÃ ĐƯỢC CHUYỂN VÀO KHỐI DÒNG KẺ ĐỂ ĐỒNG BỘ NẰM TRÊN DÒNG */
+.signature-line {
+    text-align: right;
+    font-family: 'Great Vibes', cursive;
+    font-size: 32px;
+    font-weight: 400;
+    color: #1a2a4a;
+    padding-right: 15px;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out;
+}
+.signature-line.show { opacity: 1; }
+
+/* SỬA CHÍNH XÁC: Đặt cây bút cố định góc dưới hòm thư và loại bỏ tương tác click chuột tránh chặn dòng cuộn */
+.pen-on-paper {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    z-index: 20;
+    opacity: 0.25;
+    animation: penWrite 3s ease-in-out infinite;
+    transform-origin: bottom right;
+    pointer-events: none;
+}
+.pen-on-paper svg { width: 80px; height: auto; filter: drop-shadow(0 4px 15px rgba(106,158,199,0.2)); }
+@keyframes penWrite { 0% { transform: rotate(-10deg) translate(0,0); } 25% { transform: rotate(-5deg) translate(-5px,-5px); } 50% { transform: rotate(5deg) translate(-10px,0); } 75% { transform: rotate(-5deg) translate(-5px,5px); } 100% { transform: rotate(-10deg) translate(0,0); } }
+
+.next-btn {
+    display: inline-block;
+    background: #e9c0c5;
+    color: #131317;
+    padding: 14px 45px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    margin-top: 25px;
+    font-family: 'Playfair Display','Times New Roman',serif;
+    font-style: italic;
+    opacity: 0;
+    transform: translateY(20px);
+}
+.next-btn.show { opacity: 1; transform: translateY(0); }
+.next-btn:hover { transform: scale(1.05); box-shadow: 0 10px 35px rgba(233,192,197,0.4); background: #d4a0a5; }
+
+/* HIỆU ỨNG TRÁI TIM BAY NHẸ */
+.floating-heart {
+    position: absolute;
+    color: #e9c0c5;
+    pointer-events: none;
+    z-index: 15;
+    animation: floatUp 3s ease-in infinite;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(0.8); opacity: 0; }
+    20% { opacity: 0.7; }
+    100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+}
+
+/* RE-DESIGN MEDIA QUERY CHỐNG TRÀN VÀ ĐỒNG BỘ DÒNG KẺ */
+@media (max-width: 650px) {
+    .envelope { padding: 25px 16px 20px 16px; height: 68vh; }
+    .letter-title { font-size: 24px; }
+    .letter-body { font-size: 17px; }
+    .letter-body .line { min-height: 38px; line-height: 38px; }
+    .signature-line { font-size: 28px; }
+    .stamp { width: 36px; height: 44px; font-size: 15px; top: 12px; right: 12px; }
+    .pen-on-paper svg { width: 65px; }
+}
+
+@media (max-width: 400px) {
+    .envelope { height: 62vh; padding: 20px 12px 15px 12px; }
+    .letter-title { font-size: 21px; }
+    .letter-body { font-size: 15px; }
+    .letter-body .line { min-height: 34px; line-height: 34px; }
+    .signature-line { font-size: 26px; }
+    .next-btn { padding: 12px 35px; font-size: 12px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- THÊM: Thẻ Audio phát nhạc nền dùng chung (nhacnen1.mp3) -->
+<audio id="main-bg-music" src="nhacnen1.mp3" loop preload="auto"></audio>
+
+<div id="star-container" style="position:fixed;inset:0;pointer-events:none;z-index:0;"></div>
+
+<div class="main-container">
+
+    <div class="envelope" id="letterScroll">
+        
+        <!-- Các vết mực loang tạo thẩm mỹ cổ điển -->
+        <div class="ink-blot" style="width: 250px; height: 250px; top: 10%; left: -50px;"></div>
+        <div class="ink-blot" style="width: 200px; height: 200px; bottom: 5%; right: -30px;"></div>
+
+        <div class="stamp"></div>
+
+        <div class="pen-on-paper">
+            <svg viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="85" y="30" width="30" height="220" rx="4" fill="#1a2a4a" opacity="0.7"/>
+                <path d="M95 250 L90 280 L100 280 L105 250 Z" fill="#6a9ec7" opacity="0.8"/>
+                <line x1="97" y1="255" x2="97" y2="275" stroke="#4a7ea7" stroke-width="1.5"/>
+                <line x1="103" y1="255" x2="103" y2="275" stroke="#4a7ea7" stroke-width="1.5"/>
+                <rect x="82" y="30" width="36" height="8" rx="2" fill="#6a9ec7" opacity="0.5"/>
+                <rect x="82" y="42" width="36" height="6" rx="2" fill="#6a9ec7" opacity="0.3"/>
+                <rect x="83" y="10" width="34" height="25" rx="3" fill="#2c3e50" opacity="0.6"/>
+                <rect x="95" y="60" width="10" height="80" rx="5" fill="white" opacity="0.1"/>
+                <path d="M97 280 Q95 290 92 295" stroke="#6a9ec7" stroke-width="1.5" opacity="0.5"/>
+                <path d="M103 280 Q105 288 108 293" stroke="#6a9ec7" stroke-width="1.5" opacity="0.3"/>
+            </svg>
+        </div>
+
+        <div class="letter-content">
+
+            <h1 class="letter-title">Happy Birthday</h1>
+            <div class="ornament-line">✦ ✦ ✦</div>
+
+            <div class="letter-body">
+                <div id="line1" class="line"></div>
+                <div id="line2" class="line"></div>
+                <div id="line3" class="line"></div>
+                <div id="line4" class="line"></div>
+                <div id="line5" class="line"></div>
+                <div id="line6" class="line"></div>
+                <div id="line7" class="line"></div>
+                <div id="line8" class="line"></div>
+                <div id="line9" class="line"></div>
+                <div id="line10" class="line"></div>
+                <div id="line11" class="line"></div>
+                <div id="line12" class="line"></div>
+                <!-- Dòng Yêu Em -->
+                <div id="line13" class="line"></div>
+                <!-- Dòng chữ ký nằm ngay sát phía dưới lề phải và có dòng kẻ nâng đỡ dưới chân -->
+                <div id="signature" class="line signature-line">— Đông —</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <button id="nextBtn" class="next-btn" onclick="navigateToVideo()">→</button>
+
+</div>
+
+<script>
+const container = document.getElementById('star-container');
+for(let i=0;i<50;i++){
+    const star = document.createElement('div');
+    star.className='star';
+    const size = (Math.random()*2+1)+'px';
+    star.style.width=size; star.style.height=size;
+    star.style.left = Math.random()*100+'vw';
+    star.style.animationDuration = (Math.random()*6+4)+'s';
+    star.style.animationDelay = (Math.random()*8)+'s';
+    container.appendChild(star);
+}
+
+const texts = [
+    "Chúc mừng sinh nhật em.",
+    "Tôi vốn không được văn vở, không giỏi nói những điều ngọt ngào nên tôi nghĩ hôm nay sẽ là dịp thích hợp nhất để nói ra đôi điều mà bình thường tôi ít khi nói.",
+    "Có những người sẽ đến và đi, có người gặp rồi sẽ quên, có những người chỉ lướt qua nhau trong một khoảng thời gian ngắn. Nhưng cũng có người khiến mình vô thức quan tâm từ lúc nào không hay. Và với tôi, em là như thế.",
+    "Có rất nhiều khoảnh khắc, tôi không nhớ rõ là từ khi nào, chỉ biết là tôi đã để ý em, ngóng chờ từng dòng tin nhắn, tò mò rằng hôm nay em có gì vui không. Và khi được nói chuyện với em, được nghe tiếng em cười, tôi cảm thấy rất vui và nhẹ nhõm, mặc dù có đôi lúc tôi muốn cáu phát điên =)).",
+    "Tôi thích em không phải vì điều gì đó quá đặc biệt, chắc là do cách em nói chuyện rất hồn nhiên và thoải mái. Và khi tôi thích em nhiều hơn, tôi cảm thấy em rất là đặc biệt. Được trò chuyện cùng em, tôi như được chữa lành, mọi thứ đến với tôi nhẹ nhàng hơn. Có lẽ vì thế mà tôi mong mọi điều tốt đẹp sẽ đến với em nhiều hơn.",
+    "Sang tuổi mới, sẽ có nhiều thứ thử thách em hơn, sẽ có những câu chuyện, những điều khiến em phải suy nghĩ nhiều hơn. Tôi chúc em sẽ làm mọi thứ theo cách tốt nhất. Tôi không chúc em những điều quá lớn lao, chỉ mong em luôn bình an, luôn được yêu thương và luôn có đủ sự tự tin và dũng khí để theo đuổi những gì mình mong muốn.",
+    "Tôi hy vọng dù sau này có ra sao, cuộc sống có thay đổi như thế nào thì em vẫn luôn giữ được sự hồn nhiên, dịu dàng mà tôi được nhìn thấy ở em.",
+    "Và còn một điều nữa tôi muốn nói cho em biết.",
+    "Cảm ơn em vì đã đến. Cảm ơn em vì đã trở thành người mà tôi luôn dành nhiều sự quan tâm hơn một chút, để ý hơn một chút và mong muốn đồng hành cùng em. Em khiến tôi muốn cố gắng nhiều hơn, nỗ lực hơn, biết nhường nhịn hơn. Thật sự cảm ơn em vì đã làm tôi trở nên tích cực hơn nhiều và hy vọng một ngày nào đó, em sẽ chấp nhận con người tôi, cho tôi được ở bên lắng nghe, quan tâm và đặc biệt là yêu em.",
+    "Mong rằng hôm nay, ngày mai và những ngày sau sẽ luôn là những ngày thật đẹp đến với em.",
+    "Chúc mừng sinh nhật em, chúc em tất cả!",
+    "Yêu em ♥ ♥"
+];
+
+const ids = ['line1','line2','line3','line4','line5','line6','line7','line8','line9','line10','line11','line12','line13'];
+
+function typeWriter(element, text, speed = 12) {
+    return new Promise(resolve => {
+        let i = 0;
+        element.classList.add('typing-active'); // Kích hoạt phát sáng khi gõ
+        const timer = setInterval(() => {
+            element.innerHTML = text.substring(0, i + 1) + '<span class="cursor"></span>';
+            i++;
+            if (i >= text.length) {
+                clearInterval(timer);
+                element.innerHTML = text;
+                element.classList.remove('typing-active'); // Tắt phát sáng khi gõ xong
+                resolve();
+            }
+        }, speed);
+    });
+}
+
+// Hàm tạo hiệu ứng trái tim bay nhỏ nhẹ nhàng
+function createFloatingHearts() {
+    const envelope = document.getElementById('letterScroll');
+    const signature = document.getElementById('signature');
+    
+    for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerText = '❤';
+            heart.style.left = (signature.offsetLeft + signature.clientWidth - Math.random() * 80) + 'px';
+            heart.style.top = (signature.offsetTop + 10) + 'px';
+            heart.style.animationDelay = (Math.random() * 0.5) + 's';
+            envelope.appendChild(heart);
+            
+            // Xóa bỏ sau khi chạy xong hiệu ứng bay
+            setTimeout(() => heart.remove(), 3000);
+        }, i * 400);
+    }
+}
+
+async function startTyping() {
+    const letter = document.getElementById('letterScroll');
+    
+    // ĐÃ XÓA BỎ CHỨC NĂNG XEM LẠI NGAY LẬP TỨC ĐỂ THƯ LUÔN LUÔN GÕ TỪ ĐẦU
+    for (let i = 0; i < texts.length; i++) {
+        await typeWriter(document.getElementById(ids[i]), texts[i]);
+        await new Promise(r => setTimeout(r, 150));
+        const isNearBottom = letter.scrollHeight - letter.scrollTop - letter.clientHeight < 120;
+        if (isNearBottom) {
+            letter.scrollTo({ top: letter.scrollHeight, behavior: 'smooth' });
+        }
+    }
+    
+    // Chữ ký hiện lên mượt mà ngay lề phải dưới dòng "Yêu em"
+    document.getElementById('signature').classList.add('show');
+    document.getElementById('nextBtn').classList.add('show');
+    
+    // Chạy hiệu ứng trái tim ngọt ngào
+    createFloatingHearts();
+}
+
+/* =======================================================
+   THÊM: ĐỒNG BỘ VÀ TỰ ĐỘNG PHÁT NHẠC NỀN CHUNG (nhacnen1.mp3)
+   ======================================================= */
+const mainMusic = document.getElementById('main-bg-music');
+
+function playMainMusic() {
+    const savedTime = localStorage.getItem('mainMusicTime');
+    if (savedTime) {
+        mainMusic.currentTime = parseFloat(savedTime);
+    }
+    mainMusic.volume = 0.4; // Đồng bộ mức âm lượng 40%
+    mainMusic.play().catch(() => {});
+}
+
+// Lưu vị trí nhạc liên tục mỗi 0.5 giây
+setInterval(() => {
+    if (!mainMusic.paused) {
+        localStorage.setItem('mainMusicTime', mainMusic.currentTime);
+    }
+}, 500);
+
+// Khởi tạo tiến trình chạy đồng bộ ngay khi load trang
+window.addEventListener('DOMContentLoaded', playMainMusic);
+window.addEventListener('load', playMainMusic);
+document.addEventListener('pointerdown', playMainMusic, { once: true });
+document.addEventListener('click', playMainMusic, { once: true });
+document.addEventListener('touchstart', playMainMusic, { once: true });
+
+// Bắt đầu chạy gõ chữ
+startTyping();
+
+function navigateToVideo() {
+    document.body.classList.add('fade-out');
+    setTimeout(function(){
+        window.location.href = 'video.html';
+    }, 500);
+}
+</script>
+
+</body>
+</html>

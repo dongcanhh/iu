@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nocturne Love - Wishes</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Nhúng hai font chuẩn cho từng phần: Cormorant Garamond (nghệ thuật) & Inter (hiện đại) -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+body {
+    background: radial-gradient(circle at center, #1c1517 0%, #0d0d11 100%);
+    color: white;
+    font-family: 'Inter', sans-serif;
+    min-height: 101vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    opacity: 1;
+    transition: opacity 0.6s ease;
+    perspective: 1500px;
+}
+
+body.fade-out {
+    opacity: 0;
+}
+
+/* Class định dạng kiểu phông chữ nghiêng lãng mạn đồng bộ */
+.cormorant-italic {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+}
+
+/* =======================================================
+   HỆ THỐNG SAO TRỜI CHUYỂN ĐỘNG TRÔI MƯỢT (STAR DRIFT)
+   ======================================================= */
+.star {
+    position: fixed;
+    background: white;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+}
+
+@keyframes blinkDrift {
+    0% { opacity: 0.1; transform: translate(0, 0) scale(0.7); }
+    50% { opacity: 0.8; transform: translate(var(--drift-x), var(--drift-y)) scale(1.2); }
+    100% { opacity: 0.1; transform: translate(calc(var(--drift-x) * 2), calc(var(--drift-y) * 2)) scale(0.7); }
+}
+
+.fade-in-up {
+    opacity: 0;
+    animation: fadeInUp 1.5s cubic-bezier(.25,1,.5,1) forwards;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =======================================================
+   CẤU TRÚC ĐỘNG: KHÔNG ĐÈ LÊN NHAU (ANTI-OVERLAP)
+   ======================================================= */
+.letter-zone {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: gap 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    gap: 0px;
+}
+
+.letter-zone.open {
+    gap: 25px;
+    padding-top: 20px;
+}
+
+/* PHONG BÌ THƯ GỐC */
+.envelope-wrapper {
+    position: relative;
+    width: 100%;
+    height: 230px;
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 10;
+}
+
+.letter-zone.open .envelope-wrapper {
+    transform: translateY(0px);
+}
+
+/* Nắp phong bì phía trên */
+.envelope-wrapper .flap {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transition: transform 0.5s ease, z-index 0.4s;
+    z-index: 4;
+}
+
+.letter-zone.open .flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+}
+
+/* Thân túi chứa */
+.envelope-wrapper .pocket {
+    position: absolute;
+    inset: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.01);
+    border-radius: 24px;
+    clip-path: polygon(0 40%, 100% 40%, 100% 100%, 0 100%);
+    z-index: 3;
+}
+.envelope-wrapper .pocket::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(233, 192, 197, 0.02);
+    clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+}
+
+/* Nhãn Trái tim niêm phong */
+.heart-seal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px; height: 28px;
+    background: #e9c0c5;
+    clip-path: path('M12 4.435C10.011-.964 0-.162 0 8.003c0 7.202 7.502 12.016 12 15.997 4.498-3.981 12-8.795 12-15.997 0-8.113-10.011-8.915-12-3.568z');
+    z-index: 4;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: opacity 0.3s, transform 0.4s;
+}
+.letter-zone.open .heart-seal {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+}
+
+/* LÁ THƯ KHÔNG GÂY ĐÈ CHỒNG */
+.glass-letter {
+    position: absolute;
+    top: 10px;
+    left: 4%;
+    width: 92%;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 30px 24px;
+    border-radius: 24px;
+    color: white;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: position 0.6s, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease, height 0.6s;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.letter-zone.open .glass-letter {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    min-height: 260px;
+    opacity: 1;
+    transform: scale(1);
+    z-index: 12;
+    pointer-events: auto;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+/* NÚT CHUYỂN TIẾP TRƯỢT HIỆN DỊU DÀNG */
+.next-btn-wrap {
+    opacity: 0;
+    transform: translateY(15px);
+    pointer-events: none;
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.next-btn-wrap.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+</style>
+</head>
+
+<body class="select-none relative">
+
+<div id="star-container" style="position:fixed;inset:0;pointer-events:none;z-index:0;"></div>
+
+<main class="relative z-10 w-full max-w-md text-center space-y-5 px-4" style="padding:20px 0;">
+
+    <p class="text-[#e9c0c5] tracking-[0.4em] text-[14px] uppercase font-semibold fade-in-up" style="font-family: 'Inter', sans-serif; animation-delay:.3s">
+        ✦ GỬI CÔ NGỐC ĐÁNG YÊU ✦
+    </p>
+
+    <div class="letter-zone fade-in-up" id="wishesZone" style="animation-delay:.8s">
+        
+        <div class="glass-letter text-justify" id="letterBody" onclick="event.stopPropagation();">
+            <button onclick="toggleLetter()" class="absolute top-3 right-4 text-white/40 hover:text-white/90 text-xs font-light transition-colors">✕</button>
+            
+            <!-- Tiêu đề thư lớn và rõ ràng -->
+            <h2 class="cormorant-italic text-3xl text-white/95 text-center leading-snug font-semibold">
+                Điều đầu tiên tôi muốn gửi đến em...
+            </h2>
+            
+            <div class="w-12 h-px bg-[#e9c0c5]/40 mx-auto my-4"></div>
+            
+            <!-- CẬP NHẬT LỚN: Tăng size chữ lên text-[20px], đổi màu sang trắng kem rực rỡ #fff2f4, tăng độ đậm font-semibold để nét chữ rõ mượt tuyệt đối -->
+            <div class="cormorant-italic text-[#fff2f4] space-y-5 text-[20px] leading-relaxed font-semibold tracking-wide">
+                <p>Tôi muốn gửi đến em những điều tốt đẹp nhất ngay từ khoảnh khắc này.</p>
+                <p>Mong rằng mỗi ngày trôi qua đối với em đều là một ngày ngập tràn niềm vui.</p>
+                <p>Mong thế giới này luôn dịu dàng với em và mong nụ cười của em sẽ luôn hiện diện trên môi. ❤️</p>
+            </div>
+        </div>
+
+        <div class="envelope-wrapper" onclick="toggleLetter()">
+            <div class="flap"></div>
+            <div class="heart-seal"></div>
+            <div class="pocket"></div>
+        </div>
+
+    </div>
+
+    <div class="next-btn-wrap pt-2" id="nextButtonWrap">
+        <button onclick="navigateToGift()" class="bg-[#fce4e6] text-[#131317] px-10 py-4 rounded-full font-bold shadow-[0_0_30px_rgba(233,192,197,0.2)] active:scale-95 transition-all text-xs tracking-widest uppercase">➜</button>
+    </div>
+
+</main>
+
+<script>
+/* =======================================================
+   KHỞI TẠO HỆ THỐNG SAO TRỜI TRÔI DẠT PHỤ TRỢ (STAR DRIFT)
+   ======================================================= */
+const container = document.getElementById('star-container');
+const totalStars = 75;
+
+for(let i=0; i<totalStars; i++){
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 2.8 + 0.8;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + 'vw';
+    star.style.top = Math.random() * 100 + 'vh';
+    
+    const driftX = (Math.random() - 0.5) * 45 + 'px';
+    const driftY = (Math.random() - 0.5) * 45 + 'px';
+    star.style.setProperty('--drift-x', driftX);
+    star.style.setProperty('--drift-y', driftY);
+    
+    star.style.animation = `blinkDrift ${Math.random() * 5 + 4}s infinite ease-in-out`;
+    star.style.animationDelay = Math.random() * 4 + 's';
+    container.appendChild(star);
+}
+
+/* =======================================================
+   LOGIC KÍCH HOẠT PHÂN TÁCH KHÔNG ĐÈ NHAU
+   ======================================================= */
+function toggleLetter() {
+    const wishesZone = document.getElementById('wishesZone');
+    const nextBtn = document.getElementById('nextButtonWrap');
+    
+    wishesZone.classList.toggle('open');
+    
+    if (wishesZone.classList.contains('open')) {
+        nextBtn.classList.add('show');
+    }
+}
+
+function navigateToGift(){
+    document.body.classList.add('fade-out');
+    setTimeout(function(){
+        window.location.href = 'gift.html';
+    }, 500);
+}
+</script>
+
+</body>
+</html>
